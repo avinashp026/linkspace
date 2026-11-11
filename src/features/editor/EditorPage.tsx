@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -74,19 +75,19 @@ const EditorPage = ({
     initialAppearance,
   });
 
-  // Page navigation state
   const [mobileTab, setMobileTab] = useState<MobileView>("edit");
 
   const [activeWorkspace, setActiveWorkspace] =
     useState<WorkspaceTab>("profile");
 
-  // Save and publishing state
   const [isPublished, setIsPublished] = useState(initialIsPublished);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const [saveError, setSaveError] = useState("");
   const [publishError, setPublishError] = useState("");
+
+  const isMobilePreview = mobileTab === "preview";
 
   const saveCurrentData = async (): Promise<boolean> => {
     setIsSaving(true);
@@ -105,7 +106,6 @@ const EditorPage = ({
       }
 
       markAsSaved(currentSnapshot);
-
       return true;
     } catch {
       setSaveError("Something went wrong while saving your changes.");
@@ -116,24 +116,19 @@ const EditorPage = ({
   };
 
   const handleSave = async () => {
-    if (isSaving || isPublishing) {
-      return;
-    }
+    if (isSaving || isPublishing) return;
 
     await saveCurrentData();
   };
 
   const handlePublishToggle = async () => {
-    if (isSaving || isPublishing) {
-      return;
-    }
+    if (isSaving || isPublishing) return;
 
     setIsPublishing(true);
     setPublishError("");
     setSaveError("");
 
     try {
-      // Unpublishing does not save or discard pending editor changes.
       if (isPublished) {
         const result = await setProfilePublished(false);
 
@@ -146,7 +141,6 @@ const EditorPage = ({
         return;
       }
 
-      // Publishing must first save all pending edits.
       if (hasUnsavedChanges) {
         const saved = await saveCurrentData();
 
@@ -175,7 +169,6 @@ const EditorPage = ({
     }
   };
 
-  // These wrappers coordinate editor operations with page navigation.
   const handleStartEditingLink = (link: LinkData) => {
     startEditingLink(link);
     setActiveWorkspace("links");
@@ -193,25 +186,45 @@ const EditorPage = ({
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
-      <Header
-        isPublished={isPublished}
-        isPublishing={isPublishing}
-        isSaving={isSaving}
-        hasUnsavedChanges={hasUnsavedChanges}
-        saveError={saveError}
-        publishError={publishError}
-        onSave={handleSave}
-        onPublishToggle={handlePublishToggle}
-      />
+    <div
+      className={`bg-background text-foreground lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden ${
+        isMobilePreview
+          ? "flex h-dvh min-h-0 flex-col overflow-hidden"
+          : "min-h-dvh"
+      }`}
+    >
+      <div className="shrink-0">
+        <Header
+          isPublished={isPublished}
+          isPublishing={isPublishing}
+          isSaving={isSaving}
+          hasUnsavedChanges={hasUnsavedChanges}
+          saveError={saveError}
+          publishError={publishError}
+          onSave={handleSave}
+          onPublishToggle={handlePublishToggle}
+        />
+      </div>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 pb-32 pt-4 sm:px-8 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:px-10 lg:pb-0 lg:pt-0">
+      <main
+        className={`mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:px-10 ${
+          isMobilePreview
+            ? "flex min-h-0 flex-1 flex-col overflow-hidden pt-2 pb-4"
+            : "pt-4 pb-32"
+        } lg:pt-0 lg:pb-0`}
+      >
         <MobileViewSwitcher
           activeView={mobileTab}
           onViewChange={setMobileTab}
         />
 
-        <div className="grid grid-cols-1 lg:h-full lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-12">
+        <div
+          className={`min-w-0 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_400px] ${
+            isMobilePreview
+              ? "flex min-h-0 flex-1 flex-col overflow-hidden"
+              : ""
+          }`}
+        >
           {/* Editor panel */}
           <section
             className={`editor-scroll min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pb-16 lg:pr-3 ${
@@ -270,15 +283,23 @@ const EditorPage = ({
 
           {/* Live preview */}
           <aside
-            className={`flex-col items-center gap-4 lg:flex lg:h-full lg:justify-center lg:py-6 ${
-              mobileTab === "preview" ? "flex" : "hidden"
+            className={`min-h-0 min-w-0 flex-col items-center lg:flex lg:h-full lg:justify-center lg:gap-4 lg:py-6 ${
+              isMobilePreview
+                ? "flex flex-1 overflow-hidden"
+                : "hidden"
             }`}
           >
-            <span className="hidden text-[13px] font-medium tracking-wide text-muted lg:block">
+            <span className="hidden text-xs font-medium tracking-wide text-muted lg:block">
               LIVE PREVIEW
             </span>
 
-            <div className="min-h-[520px] w-full overflow-hidden rounded-3xl border border-border bg-card lg:h-[clamp(480px,calc(100dvh-11rem),700px)] lg:min-h-0 lg:w-[270px] lg:rounded-[44px] lg:border-[6px] lg:border-gray-900">
+            <div
+              className={`min-h-0 w-full overflow-hidden border border-border bg-card ${
+                isMobilePreview
+                  ? "flex-1 rounded-3xl"
+                  : "hidden lg:block lg:h-[clamp(560px,calc(100dvh-10rem),700px)] lg:w-[240px] lg:rounded-[40px] lg:border-[6px] lg:border-gray-900 xl:h-[clamp(600px,calc(100dvh-9rem),740px)] xl:w-[280px] 2xl:h-[clamp(620px,calc(100dvh-8rem),780px)] 2xl:w-[300px]"
+              }`}
+            >
               <ProfilePreview
                 profileData={profileData}
                 links={links}
@@ -286,7 +307,7 @@ const EditorPage = ({
               />
             </div>
 
-            <p className="max-w-full truncate text-[13px] text-muted">
+            <p className="hidden max-w-full truncate text-sm text-muted lg:block">
               linkspace.app/{profileData.username || "yourname"}
             </p>
           </aside>

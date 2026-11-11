@@ -1,3 +1,4 @@
+
 "use server";
 
 import { redirect } from "next/navigation";
@@ -23,18 +24,30 @@ export async function signup(formData: FormData) {
 
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/auth/confirm`,
+      emailRedirectTo: `${
+        process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+      }/auth/confirm`,
     },
   });
 
   if (error) {
-    console.error("Signup failed:", error.message);
+    console.error("Signup failed:", {
+      message: error.message,
+      status: error.status,
+      code: error.code,
+    });
+
     redirect("/signup?error=signup-failed");
   }
+
+  console.log("Signup request completed:", {
+    userCreated: Boolean(data.user),
+    emailConfirmationRequired: !data.session,
+  });
 
   redirect("/signup/check-email");
 }
