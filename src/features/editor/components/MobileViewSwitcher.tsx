@@ -13,7 +13,7 @@ export default function MobileViewSwitcher({
   onViewChange,
 }: MobileViewSwitcherProps) {
   return (
-    <div className="sticky top-0 z-40 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-1.5 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:hidden">
+    <div className="border-b border-border bg-background px-4 py-1.5 sm:px-8">
       <div className="grid h-11 grid-cols-2 rounded-xl bg-muted-background p-1">
         {(["edit", "preview"] as const).map((view) => (
           <button

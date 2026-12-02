@@ -186,14 +186,9 @@ const EditorPage = ({
   };
 
   return (
-    <div
-      className={`bg-background text-foreground lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden ${
-        isMobilePreview
-          ? "flex h-dvh min-h-0 flex-col overflow-hidden"
-          : "min-h-dvh"
-      }`}
-    >
-      <div className="shrink-0">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background text-foreground">
+      {/* Main header */}
+      <div className="z-50 shrink-0">
         <Header
           isPublished={isPublished}
           isPublishing={isPublishing}
@@ -206,112 +201,114 @@ const EditorPage = ({
         />
       </div>
 
-      <main
-        className={`mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:px-10 ${
-          isMobilePreview
-            ? "flex min-h-0 flex-1 flex-col overflow-hidden pt-2 pb-4"
-            : "pt-4 pb-32"
-        } lg:pt-0 lg:pb-0`}
-      >
+      {/* Mobile navigation - stays in the fixed-height layout */}
+      <div className="z-40 mx-auto w-full max-w-[1440px] shrink-0 bg-background lg:hidden">
         <MobileViewSwitcher
           activeView={mobileTab}
           onViewChange={setMobileTab}
         />
 
-        <div
-          className={`min-w-0 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_400px] ${
-            isMobilePreview
-              ? "flex min-h-0 flex-1 flex-col overflow-hidden"
-              : ""
+        {mobileTab === "edit" && (
+          <WorkspaceTabs
+            activeTab={activeWorkspace}
+            onTabChange={setActiveWorkspace}
+          />
+        )}
+      </div>
+
+      {/* Main workspace */}
+      <main className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col overflow-hidden px-4 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[minmax(0,1fr)] lg:gap-x-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_400px]">
+
+        {/* Editor panel */}
+        <section
+          className={`editor-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain lg:h-full lg:flex-none lg:pb-16 lg:pr-3 ${
+            mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
-          {/* Editor panel */}
-          <section
-            className={`editor-scroll min-w-0 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:pb-16 lg:pr-3 ${
-              mobileTab === "edit" ? "block" : "hidden lg:block"
-            }`}
-          >
-            <div className="mb-3 flex min-w-0 items-center justify-between gap-3 pt-2 lg:mb-4 lg:pt-10">
-              <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                Your page
-              </h1>
+          {/* Desktop page heading */}
+          <div className="mb-3 hidden min-w-0 items-center justify-between gap-3 pt-2 lg:mb-4 lg:flex lg:pt-10">
+            <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              Your page
+            </h1>
 
-              <span className="shrink-0 text-xs text-muted sm:text-sm">
-                Edit your LinkSpace profile
-              </span>
-            </div>
+            <span className="shrink-0 text-xs text-muted sm:text-sm">
+              Edit your LinkSpace profile
+            </span>
+          </div>
 
+          {/* Desktop workspace tabs */}
+          <div className="hidden lg:block">
             <WorkspaceTabs
               activeTab={activeWorkspace}
               onTabChange={setActiveWorkspace}
             />
+          </div>
 
-            {activeWorkspace === "profile" && (
-              <ProfileEditor
-                profileData={profileData}
-                handleChange={handleProfileFieldChange}
-                onAvatarChange={handleAvatarChange}
+          {activeWorkspace === "profile" && (
+            <ProfileEditor
+              profileData={profileData}
+              handleChange={handleProfileFieldChange}
+              onAvatarChange={handleAvatarChange}
+            />
+          )}
+
+          {activeWorkspace === "links" && (
+            <DragDropProvider onDragEnd={handleDragEnd}>
+              <LinksEditor
+                links={links}
+                onEdit={handleStartEditingLink}
+                onDelete={deleteLink}
+                addLink={addLink}
+                updateLink={updateLink}
+                editingId={editingId}
+                linkInfo={linkInfo}
+                setLinkInfo={setLinkInfo}
+                showLinkForm={showLinkForm}
+                setShowLinkForm={setShowLinkForm}
+                cancelEditing={cancelEditing}
+                startAddingLink={handleStartAddingLink}
               />
-            )}
+            </DragDropProvider>
+          )}
 
-            {activeWorkspace === "links" && (
-              <DragDropProvider onDragEnd={handleDragEnd}>
-                <LinksEditor
-                  links={links}
-                  onEdit={handleStartEditingLink}
-                  onDelete={deleteLink}
-                  addLink={addLink}
-                  updateLink={updateLink}
-                  editingId={editingId}
-                  linkInfo={linkInfo}
-                  setLinkInfo={setLinkInfo}
-                  showLinkForm={showLinkForm}
-                  setShowLinkForm={setShowLinkForm}
-                  cancelEditing={cancelEditing}
-                  startAddingLink={handleStartAddingLink}
-                />
-              </DragDropProvider>
-            )}
+          {activeWorkspace === "appearance" && (
+            <AppearanceEditor
+              appearance={appearance}
+              setAppearance={setAppearance}
+            />
+          )}
+        </section>
 
-            {activeWorkspace === "appearance" && (
-              <AppearanceEditor
-                appearance={appearance}
-                setAppearance={setAppearance}
-              />
-            )}
-          </section>
+        {/* Live preview */}
+        <aside
+          className={`min-h-0 min-w-0 flex-col items-center lg:flex lg:h-full lg:justify-center lg:gap-4 lg:py-6 ${
+            isMobilePreview
+              ? "flex flex-1 overflow-hidden"
+              : "hidden"
+          }`}
+        >
+          <span className="hidden text-xs font-medium tracking-wide text-muted lg:block">
+            LIVE PREVIEW
+          </span>
 
-          {/* Live preview */}
-          <aside
-            className={`min-h-0 min-w-0 flex-col items-center lg:flex lg:h-full lg:justify-center lg:gap-4 lg:py-6 ${
+          <div
+            className={`min-h-0 w-full overflow-hidden border border-border bg-card ${
               isMobilePreview
-                ? "flex flex-1 overflow-hidden"
-                : "hidden"
+                ? "flex-1 rounded-3xl"
+                : "hidden lg:block lg:h-[clamp(560px,calc(100dvh-10rem),700px)] lg:w-[240px] lg:rounded-[40px] lg:border-[6px] lg:border-gray-900 xl:h-[clamp(600px,calc(100dvh-9rem),740px)] xl:w-[280px] 2xl:h-[clamp(620px,calc(100dvh-8rem),780px)] 2xl:w-[300px]"
             }`}
           >
-            <span className="hidden text-xs font-medium tracking-wide text-muted lg:block">
-              LIVE PREVIEW
-            </span>
+            <ProfilePreview
+              profileData={profileData}
+              links={links}
+              appearance={appearance}
+            />
+          </div>
 
-            <div
-              className={`min-h-0 w-full overflow-hidden border border-border bg-card ${
-                isMobilePreview
-                  ? "flex-1 rounded-3xl"
-                  : "hidden lg:block lg:h-[clamp(560px,calc(100dvh-10rem),700px)] lg:w-[240px] lg:rounded-[40px] lg:border-[6px] lg:border-gray-900 xl:h-[clamp(600px,calc(100dvh-9rem),740px)] xl:w-[280px] 2xl:h-[clamp(620px,calc(100dvh-8rem),780px)] 2xl:w-[300px]"
-              }`}
-            >
-              <ProfilePreview
-                profileData={profileData}
-                links={links}
-                appearance={appearance}
-              />
-            </div>
-
-            <p className="hidden max-w-full truncate text-sm text-muted lg:block">
-              linkspace.app/{profileData.username || "yourname"}
-            </p>
-          </aside>
-        </div>
+          <p className="hidden max-w-full truncate text-sm text-muted lg:block">
+            linkspace.app/{profileData.username || "yourname"}
+          </p>
+        </aside>
       </main>
 
       {/* Mobile Add Link action */}

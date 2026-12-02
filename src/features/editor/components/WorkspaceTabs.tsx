@@ -33,8 +33,8 @@ export default function WorkspaceTabs({
   onTabChange,
 }: WorkspaceTabsProps) {
   return (
-    <div className="sticky top-[69px] z-30 -mx-4 border-b border-border bg-background/95 px-4 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
-      <div className="flex overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="border-b border-border bg-background px-4 sm:px-8 lg:border-0 lg:bg-transparent lg:px-0">
+      <div className="grid grid-cols-3 border-b border-border lg:flex">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -45,14 +45,15 @@ export default function WorkspaceTabs({
               type="button"
               onClick={() => onTabChange(tab.id)}
               aria-pressed={isActive}
-              className={`relative flex min-h-12 shrink-0 items-center gap-2 px-4 pb-3 text-sm font-medium transition first:pl-1 ${
+              className={`relative flex min-h-12 min-w-0 items-center justify-center gap-1 px-1 text-xs font-medium transition sm:gap-2 sm:text-sm lg:min-h-12 lg:shrink-0 lg:justify-start lg:px-4 lg:pb-3 lg:text-sm lg:first:pl-1 ${
                 isActive
                   ? "text-foreground"
                   : "text-muted hover:text-foreground"
               }`}
             >
-              <Icon size={17} strokeWidth={1.8} />
-              {tab.label}
+              <Icon size={17} strokeWidth={1.8} className="shrink-0" />
+
+              <span className="truncate">{tab.label}</span>
 
               {isActive && (
                 <span className="absolute inset-x-0 bottom-[-1px] h-0.5 rounded-full bg-primary" />

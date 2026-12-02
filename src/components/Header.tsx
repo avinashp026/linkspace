@@ -376,6 +376,7 @@ const Header = ({
         </aside>
       </div>
 
+
       <ConfirmDialog
         isOpen={isLogoutDialogOpen}
         title="Sign out of LinkSpace?"

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState } from "react";
@@ -26,7 +27,6 @@ export default function ProfileEditor({
 
   const handleUsernameBlur = () => {
     const result = validateUsername(profileData.username);
-
     setUsernameError(result || "");
   };
 
@@ -127,12 +127,14 @@ export default function ProfileEditor({
   const inputClass =
     "w-full min-w-0 rounded-lg border border-input bg-card px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-ring/20";
 
-  const labelClass = "mb-2 block text-sm font-medium text-foreground";
+  const labelClass = "block text-sm font-medium text-foreground";
+
+  const helperClass = "mt-1.5 text-xs text-muted";
 
   return (
-    <section className="space-y-8">
+    <section className="space-y-6 mt-2">
       {/* Profile photo */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div>
           <h2 className="text-base font-semibold text-foreground">
             Profile photo
@@ -142,22 +144,25 @@ export default function ProfileEditor({
           </p>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted-background">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted-background sm:size-20">
             {profileData.avatarUrl ? (
               <Image
                 src={profileData.avatarUrl}
                 alt="Profile avatar"
                 fill
-                sizes="96px"
+                sizes="80px"
                 className="object-cover"
               />
             ) : (
-              <UserRound className="size-9 text-muted" aria-hidden="true" />
+              <UserRound
+                className="size-7 text-muted sm:size-8"
+                aria-hidden="true"
+              />
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 space-y-2">
             <input
               ref={avatarInputRef}
               type="file"
@@ -167,38 +172,39 @@ export default function ProfileEditor({
               aria-label="Choose profile photo"
             />
 
-            <button
-              type="button"
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={isUploadingAvatar}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isUploadingAvatar ? (
-                <LoaderCircle className="size-4 animate-spin" />
-              ) : (
-                <ImagePlus className="size-4" />
-              )}
-
-              {isUploadingAvatar ? "Uploading..." : "Upload photo"}
-            </button>
-
-            {profileData.avatarUrl && (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleRemoveAvatar}
+                onClick={() => avatarInputRef.current?.click()}
                 disabled={isUploadingAvatar}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted-background disabled:opacity-60"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Trash2 className="size-4" />
-                Remove
+                {isUploadingAvatar ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <ImagePlus className="size-4" />
+                )}
+                Upload photo
               </button>
-            )}
+
+              {profileData.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemoveAvatar}
+                  disabled={isUploadingAvatar}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted-background disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Trash2 className="size-4" />
+                  Remove
+                </button>
+              )}
+            </div>
+
+            <p className="text-xs leading-relaxed text-muted">
+              JPEG, PNG or WebP · Max 5 MB
+            </p>
           </div>
         </div>
-
-        <p className="text-xs text-muted">
-          JPEG, PNG or WebP. Maximum file size: 5 MB.
-        </p>
 
         {avatarError && (
           <p className="text-sm text-danger" role="alert">
@@ -221,13 +227,13 @@ export default function ProfileEditor({
         </div>
 
         {/* Username */}
-        <div>
+        <div className="space-y-1.5">
           <label htmlFor="profile-username" className={labelClass}>
             Username
           </label>
 
-          <div className="flex min-w-0 items-center overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
-            <span className="shrink-0 border-r border-border bg-muted-background px-3 py-2.5 text-sm text-muted">
+          <div className="flex min-w-0 items-center overflow-hidden rounded-lg border border-input bg-card transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/20">
+            <span className="shrink-0 border-r border-border bg-muted-background px-2.5 py-2.5 text-xs text-muted sm:px-3 sm:text-sm">
               linkspace.com/
             </span>
 
@@ -247,14 +253,14 @@ export default function ProfileEditor({
             />
           </div>
 
-          <p id="username-help" className="mt-2 text-xs text-muted">
-            Use 3–30 lowercase letters or numbers.
+          <p id="username-help" className={helperClass}>
+            3–30 lowercase letters or numbers.
           </p>
 
           {usernameError && (
             <p
               id="username-error"
-              className="mt-1 text-sm text-danger"
+              className="text-sm text-danger"
               role="alert"
             >
               {usernameError}
@@ -263,7 +269,7 @@ export default function ProfileEditor({
         </div>
 
         {/* Display name */}
-        <div>
+        <div className="space-y-1.5">
           <label htmlFor="profile-display-name" className={labelClass}>
             Display name
           </label>
@@ -280,16 +286,25 @@ export default function ProfileEditor({
             placeholder="Your name"
           />
 
-          <p className="mt-2 text-xs text-muted">
-            This is the name visitors will see on your profile.
+          <p className={helperClass}>
+            The name visitors will see on your profile.
           </p>
         </div>
 
         {/* Bio */}
-        <div>
-          <label htmlFor="profile-bio" className={labelClass}>
-            Bio
-          </label>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="profile-bio" className={labelClass}>
+              Bio
+            </label>
+
+            <span
+              className="shrink-0 text-xs tabular-nums text-muted"
+              aria-live="polite"
+            >
+              {(profileData.bio ?? "").length}/160
+            </span>
+          </div>
 
           <textarea
             id="profile-bio"
@@ -297,12 +312,12 @@ export default function ProfileEditor({
             onChange={(event) => handleChange("bio", event.target.value)}
             maxLength={160}
             rows={4}
-            className={`${inputClass} resize-y`}
+            className={`${inputClass} min-h-24 resize-y leading-relaxed`}
             placeholder="Tell visitors a little about yourself..."
           />
 
-          <p className="mt-2 text-right text-xs text-muted">
-            {(profileData.bio ?? "").length}/160
+          <p className={helperClass}>
+            A short introduction about you or what you do.
           </p>
         </div>
       </div>
