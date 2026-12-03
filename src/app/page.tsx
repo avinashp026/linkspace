@@ -365,7 +365,7 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
-            <p>© {new Date().getFullYear()} LinkSpace. All rights reserved.</p>
+            <p>© 2026 LinkSpace. All rights reserved.</p>
             <p>Your links, your space.</p>
           </div>
         </div>

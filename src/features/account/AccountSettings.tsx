@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Lock, Mail, Trash2, UserRound } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { useToast } from "@/components/ToastProvider";
 import {
   updateUsername,
   updatePassword,
@@ -21,15 +22,14 @@ export default function AccountSettings({
   initialUsername,
 }: AccountSettingsProps) {
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [username, setUsername] = useState(initialUsername);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [usernameError, setUsernameError] = useState("");
-  const [usernameSuccess, setUsernameSuccess] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [passwordSuccess, setPasswordSuccess] = useState("");
   const [deleteError, setDeleteError] = useState("");
 
   const [isSavingUsername, setIsSavingUsername] = useState(false);
@@ -43,22 +43,21 @@ export default function AccountSettings({
     event.preventDefault();
 
     setUsernameError("");
-    setUsernameSuccess("");
     setIsSavingUsername(true);
 
     try {
       const result = await updateUsername(username);
 
       if (!result.success) {
-        setUsernameError(result.error);
+        showToast(result.error, "error");
         return;
       }
 
-      setUsernameSuccess("Username updated successfully.");
       setUsername(username.trim());
+      showToast("Username updated successfully.", "success");
       router.refresh();
     } catch {
-      setUsernameError("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
     } finally {
       setIsSavingUsername(false);
     }
@@ -70,7 +69,6 @@ export default function AccountSettings({
     event.preventDefault();
 
     setPasswordError("");
-    setPasswordSuccess("");
 
     if (newPassword !== confirmPassword) {
       setPasswordError("Passwords do not match.");
@@ -88,15 +86,15 @@ export default function AccountSettings({
       const result = await updatePassword(newPassword);
 
       if (!result.success) {
-        setPasswordError(result.error);
+        showToast(result.error, "error");
         return;
       }
 
-      setPasswordSuccess("Password changed successfully.");
       setNewPassword("");
       setConfirmPassword("");
+      showToast("Password changed successfully.", "success");
     } catch {
-      setPasswordError("Something went wrong. Please try again.");
+      showToast("Something went wrong. Please try again.", "error");
     } finally {
       setIsSavingPassword(false);
     }
@@ -225,12 +223,6 @@ export default function AccountSettings({
               </p>
             )}
 
-            {usernameSuccess && (
-              <p role="status" className="mt-2 text-sm text-success">
-                {usernameSuccess}
-              </p>
-            )}
-
             <button
               type="submit"
               disabled={
@@ -302,12 +294,6 @@ export default function AccountSettings({
             {passwordError && (
               <p role="alert" className="text-sm text-danger">
                 {passwordError}
-              </p>
-            )}
-
-            {passwordSuccess && (
-              <p role="status" className="text-sm text-success">
-                {passwordSuccess}
               </p>
             )}
 

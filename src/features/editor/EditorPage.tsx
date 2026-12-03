@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DragDropProvider } from "@dnd-kit/react";
 
 import Header from "@/components/Header";
+import { useToast } from "@/components/ToastProvider";
 
 import ProfileEditor from "./components/ProfileEditor";
 import LinksEditor from "./components/LinksEditor";
@@ -42,6 +43,8 @@ const EditorPage = ({
   initialIsPublished,
   initialAppearance,
 }: EditorPageProps) => {
+  const { showToast } = useToast();
+
   const {
     profileData,
     links,
@@ -84,14 +87,10 @@ const EditorPage = ({
   const [isPublishing, setIsPublishing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [saveError, setSaveError] = useState("");
-  const [publishError, setPublishError] = useState("");
-
   const isMobilePreview = mobileTab === "preview";
 
   const saveCurrentData = async (): Promise<boolean> => {
     setIsSaving(true);
-    setSaveError("");
 
     try {
       const result = await saveAllEditorData(
@@ -101,14 +100,17 @@ const EditorPage = ({
       );
 
       if (!result.success) {
-        setSaveError(result.error);
+        showToast(result.error, "error");
         return false;
       }
 
       markAsSaved(currentSnapshot);
       return true;
     } catch {
-      setSaveError("Something went wrong while saving your changes.");
+      showToast(
+        "Something went wrong while saving your changes.",
+        "error",
+      );
       return false;
     } finally {
       setIsSaving(false);
@@ -116,28 +118,31 @@ const EditorPage = ({
   };
 
   const handleSave = async () => {
-    if (isSaving || isPublishing) return;
+    if (isSaving || isPublishing || !hasUnsavedChanges) return;
 
-    await saveCurrentData();
+    const saved = await saveCurrentData();
+
+    if (saved) {
+      showToast("Changes saved successfully.", "success");
+    }
   };
 
   const handlePublishToggle = async () => {
     if (isSaving || isPublishing) return;
 
     setIsPublishing(true);
-    setPublishError("");
-    setSaveError("");
 
     try {
       if (isPublished) {
         const result = await setProfilePublished(false);
 
         if (!result.success) {
-          setPublishError(result.error);
+          showToast(result.error, "error");
           return;
         }
 
         setIsPublished(false);
+        showToast("Your page is now unpublished.", "success");
         return;
       }
 
@@ -145,9 +150,6 @@ const EditorPage = ({
         const saved = await saveCurrentData();
 
         if (!saved) {
-          setPublishError(
-            "Your changes could not be saved, so your page was not published.",
-          );
           return;
         }
       }
@@ -155,15 +157,20 @@ const EditorPage = ({
       const result = await setProfilePublished(true);
 
       if (!result.success) {
-        setPublishError(
+        showToast(
           `Your changes were saved, but publishing failed: ${result.error}`,
+          "error",
         );
         return;
       }
 
       setIsPublished(true);
+      showToast("Your page is now published.", "success");
     } catch {
-      setPublishError("Something went wrong while updating your page.");
+      showToast(
+        "Something went wrong while updating your page.",
+        "error",
+      );
     } finally {
       setIsPublishing(false);
     }
@@ -194,14 +201,14 @@ const EditorPage = ({
           isPublishing={isPublishing}
           isSaving={isSaving}
           hasUnsavedChanges={hasUnsavedChanges}
-          saveError={saveError}
-          publishError={publishError}
+          saveError=""
+          publishError=""
           onSave={handleSave}
           onPublishToggle={handlePublishToggle}
         />
       </div>
 
-      {/* Mobile navigation - stays in the fixed-height layout */}
+      {/* Mobile navigation */}
       <div className="z-40 mx-auto w-full max-w-[1440px] shrink-0 bg-background lg:hidden">
         <MobileViewSwitcher
           activeView={mobileTab}
@@ -225,7 +232,6 @@ const EditorPage = ({
             mobileTab === "edit" ? "block" : "hidden lg:block"
           }`}
         >
-          {/* Desktop page heading */}
           <div className="mb-3 hidden min-w-0 items-center justify-between gap-3 pt-2 lg:mb-4 lg:flex lg:pt-10">
             <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
               Your page
